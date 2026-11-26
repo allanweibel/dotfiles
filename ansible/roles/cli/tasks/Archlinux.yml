@@ -1,0 +1,49 @@
+---
+- name: Install CLI packages
+  community.general.pacman:
+    name:
+      - zsh
+      - tmux
+      - neovim
+      - fzf
+      - zoxide
+      - lazygit
+      - wl-clipboard
+      - bc
+    state: present
+  become: true
+
+- name: Install oh-my-posh from AUR
+  kewlfft.aur.aur:
+    name: oh-my-posh-bin
+    use: yay
+    state: present
+  become: true
+  become_user: aur_builder
+
+- name: Set Zsh as default shell for user
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    shell: /usr/bin/zsh
+  become: true
+
+- name: Ensure Tmux plugins directory exists
+  ansible.builtin.file:
+    path: "{{ target_home }}/.config/tmux/plugins"
+    state: directory
+    mode: "0755"
+
+- name: Clone Tmux Plugin Manager (TPM)
+  ansible.builtin.git:
+    repo: https://github.com/tmux-plugins/tpm.git
+    dest: "{{ target_home }}/.config/tmux/plugins/tpm"
+    depth: 1
+    update: false
+
+- name: Install Tmux plugins via TPM
+  ansible.builtin.command: "{{ target_home }}/.config/tmux/plugins/tpm/bin/install_plugins"
+  environment:
+    TMUX_PLUGIN_MANAGER_PATH: "{{ target_home }}/.config/tmux/plugins/"
+    XDG_CONFIG_HOME: "{{ target_home }}/.config"
+  args:
+    creates: "{{ target_home }}/.config/tmux/plugins/tokyo-night-tmux"

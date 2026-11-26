@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# .zshrc hash: {{ include "dot_zshrc" | sha256sum }}
+
+if pgrep -x zsh >/dev/null 2>&1; then
+    pkill -USR1 -x zsh || true
+    echo "Reloaded active Zsh sessions."
+fi

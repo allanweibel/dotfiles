@@ -1,8 +1,9 @@
 target_user: "{{ lookup('env', 'USER') }}"
+target_home: "{{ lookup('env', 'HOME') }}"
 
-# Role toggles (we will enable these one step at a time)
+# Role toggles (enabled step by step)
 enable_core: true
-enable_cli: false
+enable_cli: true
 enable_kde: false
 enable_creative: false
 enable_hyprland: false

@@ -40,6 +40,15 @@
     password_lock: true
   become: true
 
+- name: Ensure aur_builder Ansible temp directory exists
+  ansible.builtin.file:
+    path: /home/aur_builder/.ansible/tmp
+    state: directory
+    owner: aur_builder
+    group: aur_builder
+    mode: "0700"
+  become: true
+
 - name: Allow aur_builder passwordless pacman access
   ansible.builtin.copy:
     dest: /etc/sudoers.d/11-install-aur_builder

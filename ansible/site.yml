@@ -8,3 +8,7 @@
     - role: core
       tags: [core]
       when: enable_core | bool
+
+    - role: cli
+      tags: [cli]
+      when: enable_cli | bool

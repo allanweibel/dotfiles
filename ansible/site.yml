@@ -1,0 +1,10 @@
+---
+- name: Provision Workstation
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  roles:
+    - role: core
+      tags: [core]
+      when: enable_core | bool

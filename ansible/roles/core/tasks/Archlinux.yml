@@ -1,0 +1,103 @@
+---
+- name: Enable Color and VerbosePkgLists in pacman.conf
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    regexp: "^#?{{ item }}$"
+    line: "{{ item }}"
+  become: true
+  loop:
+    - Color
+    - VerbosePkgLists
+
+- name: Install core Arch packages
+  community.general.pacman:
+    name:
+      - rtkit
+      - flatpak
+      - ly
+      - btop
+      - fastfetch
+      - brightnessctl
+      - ttf-jetbrains-mono-nerd
+      - noto-fonts
+      - noto-fonts-emoji
+    state: present
+    update_cache: true
+  become: true
+
+- name: Enable Flathub remote for Flatpak
+  community.general.flatpak_remote:
+    name: flathub
+    state: present
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+  become: true
+
+- name: Create dedicated aur_builder system user
+  ansible.builtin.user:
+    name: aur_builder
+    create_home: true
+    system: true
+    password_lock: true
+  become: true
+
+- name: Allow aur_builder passwordless pacman access
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/11-install-aur_builder
+    content: "aur_builder ALL=(ALL) NOPASSWD: /usr/bin/pacman\n"
+    mode: "0440"
+    validate: "visudo -cf %s"
+  become: true
+
+- name: Bootstrap yay-bin from AUR
+  kewlfft.aur.aur:
+    name: yay-bin
+    use: makepkg
+    state: present
+  become: true
+  become_user: aur_builder
+
+- name: Install core AUR packages
+  kewlfft.aur.aur:
+    name:
+      - timeshift-autosnap
+    use: yay
+    state: present
+  become: true
+  become_user: aur_builder
+
+- name: Install bare-metal Intel microcode and graphics stack
+  community.general.pacman:
+    name:
+      - intel-ucode
+      - mesa
+      - vulkan-intel
+      - intel-media-driver
+      - thermald
+    state: present
+  become: true
+  when:
+    - ansible_facts['virtualization_role'] | default('') != 'guest'
+    - "'GenuineIntel' in (ansible_facts['processor'] | join(' '))"
+  notify: Regenerate GRUB config
+
+- name: Enable thermald on bare-metal Intel laptops
+  ansible.builtin.systemd:
+    name: thermald.service
+    enabled: true
+  become: true
+  when:
+    - ansible_facts['virtualization_role'] | default('') != 'guest'
+    - "'GenuineIntel' in (ansible_facts['processor'] | join(' '))"
+
+- name: Disable getty on Ly's target TTY
+  ansible.builtin.systemd:
+    name: "getty@{{ ly_tty }}.service"
+    enabled: false
+    masked: true
+  become: true
+
+- name: Enable Ly display manager on target TTY
+  ansible.builtin.systemd:
+    name: "ly@{{ ly_tty }}.service"
+    enabled: true
+  become: true

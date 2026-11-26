@@ -1,0 +1,4 @@
+---
+- name: Run OS-specific core tasks
+  ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] }}.yml"
+  when: (role_path ~ '/tasks/' ~ ansible_facts['os_family'] ~ '.yml') is file

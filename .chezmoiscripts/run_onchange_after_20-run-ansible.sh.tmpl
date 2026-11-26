@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Re-run Ansible whenever any YAML file under ansible/ changes:
+{{- range (glob (joinPath .chezmoi.sourceDir "ansible/**/*.yml")) }}
+# {{ . }}: {{ include . | sha256sum }}
+{{- end }}
+
+if ! command -v ansible-playbook >/dev/null 2>&1; then
+    echo "ansible-playbook not found." >&2
+    exit 1
+fi
+
+ANSIBLE_CONFIG={{ joinPath .chezmoi.sourceDir "ansible/ansible.cfg" | quote }} \
+    ansible-playbook \
+    -i {{ joinPath .chezmoi.sourceDir "ansible/inventory.ini" | quote }} \
+    {{ joinPath .chezmoi.sourceDir "ansible/site.yml" | quote }} \
+    --ask-become-pass

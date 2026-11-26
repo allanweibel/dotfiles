@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# requirements.yml hash: {{ include "ansible/requirements.yml" | sha256sum }}
+
+install_ansible() {
+    local os
+    os="$(uname -s)"
+    case "${os}" in
+        Linux*)
+            if [ -f /etc/arch-release ]; then
+                sudo pacman -Syu --needed --noconfirm ansible
+            elif [ -f /etc/fedora-release ]; then
+                sudo dnf install -y ansible
+            elif [ -f /etc/debian_version ]; then
+                sudo apt-get update && sudo apt-get install -y ansible
+            else
+                echo "Unsupported Linux distribution." >&2
+                exit 1
+            fi
+            ;;
+        Darwin*)
+            brew install ansible
+            ;;
+        *)
+            echo "Unsupported OS: ${os}" >&2
+            exit 1
+            ;;
+    esac
+}
+
+if ! command -v ansible-playbook >/dev/null 2>&1; then
+    echo "Installing Ansible..."
+    install_ansible
+fi
+
+echo "Installing Ansible Galaxy collections..."
+ansible-galaxy collection install -r {{ joinPath .chezmoi.sourceDir "ansible/requirements.yml" | quote }}

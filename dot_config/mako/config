@@ -18,11 +18,12 @@ default-timeout=5000
 ignore-timeout=1
 max-history=6
 
-# Volume OSD (bottom-center on any screen resolution, excluded from history)
+# Volume OSD (bottom-center with layer-shell outer-margin, excluded from history)
 [app-name=volume-osd]
 format=%b
 anchor=bottom-center
-margin=0,0,60,0
+outer-margin=0,0,60,0
+margin=10
 default-timeout=1000
 history=0
 background-color=#24273A
@@ -37,7 +38,8 @@ progress-color=#363A4F
 [app-name=volume-osd-muted]
 format=%b
 anchor=bottom-center
-margin=0,0,60,0
+outer-margin=0,0,60,0
+margin=10
 default-timeout=1000
 history=0
 background-color=#24273A
@@ -52,7 +54,8 @@ progress-color=#363A4F
 [app-name=brightness-osd]
 format=%b
 anchor=bottom-center
-margin=0,0,60,0
+outer-margin=0,0,60,0
+margin=10
 default-timeout=1000
 history=0
 background-color=#24273A
@@ -66,7 +69,8 @@ progress-color=#363A4F
 # Keyboard layout OSD
 [app-name=lang-osd]
 anchor=bottom-center
-margin=0,0,100,0
+outer-margin=0,0,100,0
+margin=10
 default-timeout=1000
 history=0
 background-color=#24273A

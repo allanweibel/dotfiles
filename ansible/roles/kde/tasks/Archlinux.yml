@@ -32,7 +32,8 @@
   community.general.pacman:
     name: plasma-bigscreen
     state: absent
-    recurse: true
+    extra_args: "--recursive"
+    remove_nosave: true
   become: true
 
 - name: Ensure Plasma Login Manager and SDDM stay disabled (using Ly)

@@ -1,22 +1,38 @@
 ---
-- name: Install minimal KDE Plasma 6 desktop and essential utilities
+- name: Get package list for the plasma group (excluding plasma-bigscreen)
+  ansible.builtin.command: pacman -Sgq plasma
+  register: plasma_group_packages
+  changed_when: false
+
+- name: Install minimal KDE Plasma 6 desktop (excluding plasma-bigscreen) and essential utilities
   community.general.pacman:
-    name:
-      - plasma
-      - konsole
-      - dolphin
-      - dolphin-plugins
-      - ark
-      - kcalc
-      - kate
-      - okular
-      - gwenview
-      - spectacle
-      - kdegraphics-thumbnailers
-      - ffmpegthumbs
-      - kdeconnect
-      - qt6-multimedia-ffmpeg
+    name: >-
+      {{
+        (plasma_group_packages.stdout_lines | reject('equalto', 'plasma-bigscreen') | list)
+        + [
+          'konsole',
+          'dolphin',
+          'dolphin-plugins',
+          'ark',
+          'kcalc',
+          'kate',
+          'okular',
+          'gwenview',
+          'spectacle',
+          'kdegraphics-thumbnailers',
+          'ffmpegthumbs',
+          'kdeconnect',
+          'qt6-multimedia-ffmpeg',
+        ]
+      }}
     state: present
+  become: true
+
+- name: Remove plasma-bigscreen if previously installed
+  community.general.pacman:
+    name: plasma-bigscreen
+    state: absent
+    recurse: true
   become: true
 
 - name: Ensure Plasma Login Manager and SDDM stay disabled (using Ly)
@@ -56,15 +72,27 @@
   changed_when: false
   failed_when: false
 
-- name: Apply OrchisDark color scheme with custom accent (#4a90d9)
-  ansible.builtin.command: >
-    plasma-apply-colorscheme --accent-color "#4a90d9" OrchisDark
+- name: Apply OrchisDark color scheme
+  ansible.builtin.command: plasma-apply-colorscheme OrchisDark
   environment:
     QT_QPA_PLATFORM: offscreen
   when: current_colorscheme.stdout | trim != "OrchisDark"
   changed_when: true
 
-- name: Apply KDE Plasma, KWin, Dolphin, Gwenview, Tablet, and Power tweaks
+- name: Check current KDE accent color
+  ansible.builtin.command: kreadconfig6 --file kdeglobals --group General --key AccentColor
+  register: current_accent
+  changed_when: false
+  failed_when: false
+
+- name: Apply custom accent color (#4a90d9) to active color scheme
+  ansible.builtin.command: plasma-apply-colorscheme --accent-color "#4a90d9"
+  environment:
+    QT_QPA_PLATFORM: offscreen
+  when: current_accent.stdout | trim != "74,144,217"
+  changed_when: true
+
+- name: Apply KDE Plasma, KWin, Dolphin, Gwenview, Tablet, and Konsole tweaks
   ansible.builtin.command: >
     kwriteconfig6
     --file {{ item.file }}
@@ -74,9 +102,11 @@
     -- {{ item.value | quote }}
   changed_when: false
   loop:
-    # KDE Global theme & outline contrast (from Neon export & Revoy guide)
+    # KDE Global theme, custom accent UI selection & outline contrast
     - { file: kdeglobals, group: KDE, key: LookAndFeelPackage, value: org.kde.breezedark.desktop }
     - { file: kdeglobals, group: KDE, key: frameContrast, value: "0.2" }
+    - { file: kdeglobals, group: General, key: AccentColor, value: "74,144,217" }
+    - { file: kdeglobals, group: General, key: LastUsedCustomAccentColor, value: "74,144,217" }
 
     # Plasma Desktop theme & disable persistent tablet tooltips
     - { file: plasmarc, group: Theme, key: name, value: Unity-Plasma }
@@ -109,6 +139,19 @@
     # Konsole default profile
     - { file: konsolerc, group: Desktop Entry, key: DefaultProfile, value: Workstation.profile }
 
+- name: Configure top panel as non-floating with 30px height in plasmashellrc
+  ansible.builtin.command: >
+    kwriteconfig6
+    --file plasmashellrc
+    {% for grp in item.groups %}--group {{ grp | quote }} {% endfor %}
+    --key {{ item.key | quote }}
+    -- {{ item.value | quote }}
+  changed_when: false
+  loop:
+    - { groups: ["PlasmaViews", "Panel 2"], key: floating, value: "0" }
+    - { groups: ["PlasmaViews", "Panel 2", "Defaults"], key: floating, value: "0" }
+    - { groups: ["PlasmaViews", "Panel 2", "Defaults"], key: thickness, value: "30" }
+
 - name: Apply Power Management battery timeouts (sleep/dim/screen-off)
   ansible.builtin.command: >
     kwriteconfig6
@@ -139,3 +182,18 @@
     dest: "{{ target_home }}/.config/plasma-org.kde.plasma.desktop-appletsrc"
     mode: "0600"
     force: false
+
+- name: Ensure Digital Clock uses readable auto-size, 24h time, and dd.MM.yy date format
+  ansible.builtin.command: >
+    kwriteconfig6
+    --file plasma-org.kde.plasma.desktop-appletsrc
+    --group Containments --group 2 --group Applets --group 22 --group Configuration --group Appearance
+    --key {{ item.key | quote }}
+    --type {{ item.type | default('string') }}
+    -- {{ item.value | quote }}
+  changed_when: false
+  loop:
+    - { key: autoFontAndSize, type: bool, value: "true" }
+    - { key: use24hFormat, value: "2" }
+    - { key: dateFormat, value: custom }
+    - { key: customDateFormat, value: dd.MM.yy }

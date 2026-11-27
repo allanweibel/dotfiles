@@ -40,6 +40,7 @@
   loop:
     - "{{ krita_dir }}"
     - "{{ target_home }}/.local/share/applications"
+    - "{{ target_home }}/.local/share/icons/hicolor/256x256/apps"
 
 - name: Check if any Krita AppImage is already installed
   ansible.builtin.find:
@@ -54,6 +55,31 @@
     mode: "0755"
   when: existing_krita_appimages.matched == 0
 
+- name: Extract official Krita icon from AppImage
+  ansible.builtin.shell: |
+    set -euo pipefail
+    APPIMAGE="$(ls -t "{{ krita_dir }}"/krita-*.AppImage | head -n 1)"
+    TMPDIR="$(mktemp -d)"
+    trap 'rm -rf "$TMPDIR"' EXIT
+    cd "$TMPDIR"
+    "$APPIMAGE" --appimage-extract "usr/share/icons/hicolor/256x256/apps/krita.png" >/dev/null 2>&1 || true
+    "$APPIMAGE" --appimage-extract "usr/share/icons/hicolor/128x128/apps/krita.png" >/dev/null 2>&1 || true
+    "$APPIMAGE" --appimage-extract "krita.png" >/dev/null 2>&1 || true
+    ICON_SRC="$(find squashfs-root -name 'krita.png' -type f | head -n 1 || true)"
+    if [ -z "$ICON_SRC" ]; then
+      "$APPIMAGE" --appimage-extract "*.png" >/dev/null 2>&1 || true
+      ICON_SRC="$(find squashfs-root -name '*.png' -type f | head -n 1 || true)"
+    fi
+    if [ -z "$ICON_SRC" ]; then
+      echo "Could not locate Krita PNG icon inside AppImage" >&2
+      exit 1
+    fi
+    cp "$ICON_SRC" "{{ krita_dir }}/krita.png"
+    cp "$ICON_SRC" "{{ target_home }}/.local/share/icons/hicolor/256x256/apps/krita.png"
+  args:
+    executable: /usr/bin/bash
+    creates: "{{ krita_dir }}/krita.png"
+
 - name: Install Krita AppImage launcher wrapper (always runs newest version)
   ansible.builtin.template:
     src: launch-krita.sh.j2
@@ -67,8 +93,14 @@
     mode: "0644"
   register: krita_desktop
 
-- name: Refresh desktop application database
-  ansible.builtin.command: "update-desktop-database {{ target_home }}/.local/share/applications"
+- name: Refresh desktop application and KDE icon caches
+  ansible.builtin.shell: |
+    update-desktop-database "{{ target_home }}/.local/share/applications"
+    if command -v kbuildsycoca6 >/dev/null 2>&1; then
+      kbuildsycoca6 --noincremental || true
+    fi
+  args:
+    executable: /usr/bin/bash
   when: krita_desktop.changed
   changed_when: true
 

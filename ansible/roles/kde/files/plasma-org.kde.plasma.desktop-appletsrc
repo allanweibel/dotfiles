@@ -64,11 +64,10 @@ immutability=1
 plugin=org.kde.plasma.digitalclock
 
 [Containments][2][Applets][22][Configuration][Appearance]
-autoFontAndSize=false
-fontFamily=Noto Sans
-fontSize=6
-fontStyleName=Regular
-fontWeight=400
+autoFontAndSize=true
+customDateFormat=dd.MM.yy
+dateFormat=custom
+use24hFormat=2
 
 [Containments][2][Applets][23]
 immutability=1

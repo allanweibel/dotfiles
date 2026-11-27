@@ -6,7 +6,7 @@ enable_core: true
 enable_cli: true
 enable_kde: true
 enable_creative: true
-enable_hyprland: false
+enable_hyprland: true
 
 # Ly display manager TTY (tty2 keeps tty1 clean for boot logs)
 ly_tty: "tty2"

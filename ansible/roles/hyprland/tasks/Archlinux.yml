@@ -1,0 +1,37 @@
+---
+- name: Install base Hyprland, UWSM, portal, and Kitty packages
+  community.general.pacman:
+    name:
+      - hyprland
+      - uwsm
+      - libnewt
+      - xdg-desktop-portal-hyprland
+      - xdg-desktop-portal-gtk
+      - kitty
+    state: present
+  become: true
+
+- name: Ensure Hyprland config directory exists
+  ansible.builtin.file:
+    path: "{{ target_home }}/.config/hypr"
+    state: directory
+    mode: "0755"
+
+- name: Deploy VM-specific Hyprland cursor override when running as a VM guest
+  ansible.builtin.copy:
+    dest: "{{ target_home }}/.config/hypr/vm.lua"
+    content: |
+      -- VM-only overrides (managed by Ansible on virtualized guests)
+      hl.config({
+          cursor = {
+              no_hardware_cursors = 1,
+          },
+      })
+    mode: "0644"
+  when: ansible_facts['virtualization_role'] | default('') == 'guest'
+
+- name: Remove VM-specific Hyprland override on bare metal
+  ansible.builtin.file:
+    path: "{{ target_home }}/.config/hypr/vm.lua"
+    state: absent
+  when: ansible_facts['virtualization_role'] | default('') != 'guest'

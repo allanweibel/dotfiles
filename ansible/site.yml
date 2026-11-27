@@ -20,3 +20,7 @@
     - role: creative
       tags: [creative]
       when: enable_creative | bool
+
+    - role: hyprland
+      tags: [hyprland]
+      when: enable_hyprland | bool

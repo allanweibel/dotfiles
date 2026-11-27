@@ -1,0 +1,5 @@
+# Shared Wayland/UWSM session environment variables
+export XCURSOR_SIZE=24
+export QT_QPA_PLATFORM="wayland;xcb"
+export QT_QPA_PLATFORMTHEME=kde
+export GDK_BACKEND="wayland,x11,*"

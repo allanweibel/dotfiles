@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Reload running Kitty instances whenever Kitty config or theme changes:
+# kitty.conf: {{ include "dot_config/kitty/kitty.conf" | sha256sum }}
+# current-theme.conf: {{ include "dot_config/kitty/current-theme.conf" | sha256sum }}
+
+if pgrep -x kitty >/dev/null 2>&1; then
+    pkill -USR1 -x kitty || true
+    echo "Reloaded active Kitty sessions."
+fi

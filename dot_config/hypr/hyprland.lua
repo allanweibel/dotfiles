@@ -16,6 +16,15 @@ local terminal = "kitty"
 local fileManager = "dolphin"
 local menu = "rofi -show drun"
 
+-----------------
+--- AUTOSTART ---
+-----------------
+
+-- Launch Mako and Waybar inside the UWSM Hyprland session slice
+-- (Mako D-Bus auto-activation is masked so KDE Plasma keeps its own notifications)
+hl.exec_once("uwsm app -- mako")
+hl.exec_once("uwsm app -- waybar")
+
 ---------------------
 --- LOOK AND FEEL ---
 ---------------------
@@ -114,6 +123,7 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("$HOME/.config/waybar/scripts/launch.sh"))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm stop || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))

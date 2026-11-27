@@ -1,0 +1,25 @@
+{
+  "name": "dawaybar",
+  "position": "top",
+  "margin-top": 10,
+  "margin-left": 10,
+  "margin-right": 10,
+  "include": ["~/.config/waybar/modules.json"],
+  "modules-left": [
+    "custom/archicon",
+    "hyprland/workspaces",
+    "custom/separator",
+    "hyprland/window"
+  ],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "network",
+    "bluetooth",
+    "pulseaudio",
+    "backlight",
+    "hyprland/language",
+    "battery",
+    "group/group-power",
+    "custom/notifications"
+  ]
+}

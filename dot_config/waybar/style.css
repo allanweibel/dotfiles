@@ -1,0 +1,289 @@
+@import "tokyonight.css";
+
+/* General */
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 12px;
+  min-height: 0px;
+  font-weight: bold;
+}
+
+/* Bar */
+
+window.dawaybar#waybar {
+  background: rgba(36,39,58, 1);
+  border: 1px solid #494d64;
+  border-radius: 10px;
+}
+
+/* Workspaces */
+
+#workspaces {
+  border-radius: 0.75em;
+  margin: 6px 0px;
+  background: #363a4f;
+  padding-left: 12px;
+  padding-right: 0px;
+  border: 1px solid #494d64;
+}
+
+window#waybar.empty #workspaces {
+  margin-right: 0px;
+}
+
+button {
+  background: transparent;
+  background-color: transparent;
+  border: 0px;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+button:hover {
+  background: transparent;
+  background-color: transparent;
+  border: 0px;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#workspaces button {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 0px;
+  padding-right: 0px;
+  margin-left: -1px;
+  margin-right: 0px;
+  background: transparent;
+  background-color: transparent;
+  color: grey;
+}
+
+#workspaces button.focused {
+  background: transparent;
+  background-color: transparent;
+}
+
+#workspaces button.active {
+  background: transparent;
+  background-color: transparent;
+  color: #B1E3AD;
+}
+
+/* Window */
+
+window#waybar #window {
+  margin-left: 0px;
+  margin-right: 0px;
+  padding-left: 12px;
+  padding-right: 24px;
+  color: #F3A87E;
+  min-width: 100px;
+}
+
+
+/*window#waybar #window {
+  margin-left: 10px;
+  margin-right: 24px;
+  padding-left: 12px;
+  padding-right: 12px;
+  color: #F3A87E;
+  background-color: #1a1b26;
+  margin-top: 6px;
+  margin-bottom: 6px;
+}*/
+
+window#waybar.empty #window {
+  opacity: 0;
+  margin-left: 0px;
+  margin-right: 0px;
+  border: 0px;
+  min-width: 200px;
+}
+
+/* Tooltip */
+
+tooltip {
+  border: 0px;
+  background: transparent;
+}
+tooltip label {
+  margin-right: -4px;
+  margin-left: -4px;
+  margin-top: -4px;
+  margin-bottom: -4px;
+  border-radius: 10px;
+  border: 1px solid #494d64;
+  background: #24273a;
+  color: white;
+  padding: 16px;
+}
+
+
+/* Taskbar */
+
+#taskbar {
+  margin-top: 1px;
+  margin-left: 0px;
+}
+
+#taskbar button {
+  border: 2px solid transparent;
+  padding-left: 12px;
+  padding-right: 10px;
+  color: #A9B1D6;
+}
+
+#taskbar button.active {
+  background: #2A2F41;
+  border-radius: 0px;
+}
+
+window#waybar.empty #taskbar button.active {
+  background: transparent;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+/* Modules */
+
+.modules-left {
+  margin-right: 16px;
+}
+
+
+#pulseaudio,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#backlight,
+#bluetooth,
+#network,
+#language {
+  color: #CAD3F5;
+  margin-right: 20px;
+}
+
+#pulseaudio:hover,
+#clock:hover,
+#battery:hover,
+#cpu:hover,
+#memory:hover,
+#disk:hover,
+#temperature:hover,
+#backlight:hover,
+#network:hover,
+#bluetooth:hover,
+#language:hover {
+  color: @blue;
+}
+
+#custom-archicon {
+  padding: 0px;
+  margin-left: 13px;
+  margin-right: 15px;
+  color: #8aadf4;
+}
+
+#custom-separator {
+  color: #CAD3F5;
+  margin-left: 12px;
+}
+
+#clock {
+  color: #CAD3F5;
+  border-radius: 0.75em;
+  margin-top: 6px;
+  margin-bottom: 6px;
+  background: #363a4f;
+  padding-left: 14px;
+  padding-right: 12px;
+  border: 1px solid #494d64;
+  margin-left: -28px;
+}
+
+#group-power {
+  border-radius: 0.75em;
+  margin-top: 6px;
+  margin-bottom: 6px;
+  margin-right: 5px;
+  margin-left: 5px;
+  background: #363a4f;
+  border: 1px solid #494d64;
+  padding-right: 7px;
+  padding-left: 5px;
+}
+
+#battery {
+  margin-right: 8px;
+  color: #CAD3F5;
+}
+
+#pulseaudio {
+  min-width: 20px;
+}
+
+#bluetooth {
+  margin-left: 12px;
+}
+
+#language {
+  margin-left: 0px;
+  margin-right: 16px;
+}
+
+#custom-iconSeparator {
+  color: grey;
+  margin-left: 7px;
+  margin-right: 7px;
+  min-height: 12px;
+  border-left: 1px solid #494d64;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+#custom-quit {
+  padding-right: 3px;
+  padding-left: 1px;
+  padding-top: 1px;
+  min-width: 20px;
+  color: @mauve;
+}
+
+#custom-lock {
+  min-width: 20px;
+  padding-top: 0px;
+  padding-right: 1px;
+  padding-left: 1px;
+  color: @blue;
+}
+
+#custom-reboot {
+  min-width: 20px;
+  padding-top: 0px;
+  padding-right: 1px;
+  color: @maroon;
+}
+#custom-power1 {
+  color: @red;
+  min-width: 20px;
+  padding-top: 0px;
+  padding-left: 1px;
+  padding-right: 1px;
+}
+#custom-power {
+  color: @red;
+  min-width: 20px;
+  padding-top: 1px;
+  margin-right: 12px;
+}
+
+#custom-notifications {
+  color: @blue;
+  min-width: 20px;
+  padding-top: 1.5px;
+  margin-right: 12px;
+  margin-left: 2px;
+}

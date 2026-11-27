@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Reload Mako whenever its config changes:
+# mako/config: {{ include "dot_config/mako/config" | sha256sum }}
+
+if pgrep -x mako >/dev/null 2>&1; then
+    makoctl reload || true
+    echo "Reloaded Mako."
+fi

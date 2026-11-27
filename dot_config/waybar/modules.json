@@ -1,0 +1,189 @@
+{
+  "custom/archicon": {
+    "format": "<span size='15000'></span>",
+    "tooltip": false,
+    "on-click": "rofi -show drun"
+  },
+  "hyprland/workspaces": {
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"r-1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"r+1\" })'",
+    "format": "<span>{icon}</span><span foreground='#CAD3F5'> {windows}</span>",
+    "format-window-separator": "<span foreground='grey'></span>",
+    "window-rewrite-default": "󰘔  ",
+    "window-rewrite": {
+      "title<.*youtube.*>": "󰗃  ",
+      "title<emacsc>": "  ",
+      "class<firefox>": "󰈹  ",
+      "title<.*Doom Emacs.*>": "  ",
+      "class<zen>": "󰈹  ",
+      "class<com.obsproject.Studio>": "󰵝  ",
+      "class<firefox> title<.*github.*>": "  ",
+      "class<org.kde.dolphin>": "󰝰  ",
+      "class<org.gnome.Nautilus>": "󰝰  ",
+      "class<krita>": "  ",
+      "class<Emacs>": "  ",
+      "class<org.kde.gwenview>": "  ",
+      "class<org.gnome.Loupe>": "  ",
+      "class<gimp>": "  ",
+      "kitty": "  ",
+      "class<org.kde.konsole>": "  ",
+      "code": "󰨞  ",
+      "class<kitty> title<.*nvim.*>": "  ",
+      "title<Calculator>": "  ",
+      "class<org.kde.kcalc>": "  ",
+      "title<.*Microsoft Teams.*>": "󰊻  ",
+      "title<.*Floating-.*>": "",
+      "class<popup-wlan>": "",
+      "class<popup-bt>": "",
+      "title<Open Folder>": ""
+    },
+    "format-icons": {
+      "active": " ",
+      "default": " "
+    },
+    "persistent-workspaces": {
+      "*": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "custom/separator": {
+    "format": "<span size='20000' weight='ultrabold'>󰅂</span>",
+    "tooltip": false
+  },
+  "hyprland/window": {
+    "format": "{title}",
+    "rewrite": {
+      "tmux(.*)": "Tmux $1",
+      "v(.*)": "[Neovim]$1",
+      "zsh in (.*)": "[Terminal] $1",
+      "class<kitty>": "Kitty",
+      "(.*)": "$1",
+      "(.*)Hidden(.*)": ""
+    }
+  },
+  "network": {
+    "tooltip": true,
+    "format-wifi": "<span size='12000'></span>",
+    "format-ethernet": "<span size='13000' foreground='#f5e0dc'></span>",
+    "format-linked": "{ifname} (No IP) ",
+    "format-disconnected": "<span size='12000' foreground='#f7768e'>󰤭 </span><span>  Disconnected</span>",
+    "tooltip-format-wifi": "{essid} - Signal Strength: {signalStrength}%",
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}"
+  },
+  "bluetooth": {
+    "format": "<span size='14000'></span>",
+    "format-disabled": "<span size='14000' foreground='#f7768e'>󰂲</span>",
+    "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
+    "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%"
+  },
+  "pulseaudio": {
+    "format": "<span size='12000'>{icon} </span><span rise='1pt'> {volume}%</span>",
+    "format-muted": "<span size='12000' foreground='#f7768e'></span>",
+    "format-icons": {
+      "default": [
+        "",
+        "",
+        ""
+      ]
+    },
+    "tooltip-format": "{desc}\n\nVolume: {volume}%",
+    "on-click": "$HOME/.config/hypr/scripts/volume-up-osd.sh",
+    "on-click-right": "$HOME/.config/hypr/scripts/volume-down-osd.sh",
+    "on-click-middle": "$HOME/.config/hypr/scripts/volume-mute-osd.sh",
+    "on-scroll-up": "$HOME/.config/hypr/scripts/volume-up-osd.sh",
+    "on-scroll-down": "$HOME/.config/hypr/scripts/volume-down-osd.sh"
+  },
+  "backlight": {
+    "device": "intel_backlight",
+    "format": "<span size='12000' rise='0pt' foreground='#F2A77E'>{icon}</span><span rise='1pt'> {percent}%</span>",
+    "format-icons": [
+      "🔆"
+    ],
+    "tooltip-format": "Brightness: {percent}%",
+    "on-click": "$HOME/.config/hypr/scripts/brightness-up-osd.sh",
+    "on-click-right": "$HOME/.config/hypr/scripts/brightness-down-osd.sh",
+    "on-click-middle": "$HOME/.config/hypr/scripts/brightness-reset-osd.sh",
+    "on-scroll-up": "$HOME/.config/hypr/scripts/brightness-up-osd.sh",
+    "on-scroll-down": "$HOME/.config/hypr/scripts/brightness-down-osd.sh"
+  },
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "<span size='13000' foreground='#a6e3a1'>{icon} </span> <span rise='1pt'>{capacity}%</span>",
+    "format-warning": "<span size='13000' foreground='#B1E3AD'>{icon} </span> <span rise='1pt'>{capacity}%</span>",
+    "format-critical": "<span size='13000' foreground='#E38C8F'>{icon} </span> <span rise='1pt'>{capacity}%</span>",
+    "format-charging": "<span size='12000' foreground='#B1E3AD'>󱐋</span> <span rise='1pt'>{capacity}%</span>",
+    "format-plugged": "<span size='12000' foreground='#B1E3AD'>󰂄</span> <span rise='1pt'>{capacity}%</span>",
+    "format-alt": "<span size='13000' foreground='#B1E3AD'>{icon} </span> {time}",
+    "format-full": "<span size='13000' foreground='#B1E3AD'> </span><span rise='1pt'> {capacity}%</span>",
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "tooltip-format": "{time}"
+  },
+  "hyprland/language": {
+    "format": "<span size='16000' foreground='#8AADF4'>󰌓 </span><span rise='3pt'>{}</span>",
+    "format-de": "CH",
+    "format-en": "US"
+  },
+  "clock": {
+    "format": "<span size='14000' foreground='#8AADF4'>󰃭 </span><span rise='1.5pt'> {:%a %d/%m - %H:%M}</span>",
+    "tooltip": true,
+    "tooltip-format": "<tt><small>{calendar}</small></tt>"
+  },
+  "group/group-power": {
+    "orientation": "horizontal",
+    "modules": [
+      "custom/lock",
+      "custom/iconSeparator",
+      "custom/quit",
+      "custom/iconSeparator",
+      "custom/reboot",
+      "custom/iconSeparator",
+      "custom/power1"
+    ]
+  },
+  "custom/quit": {
+    "format": "<span size='12000'>󰗼</span>",
+    "tooltip-format": "Log out of Hyprland",
+    "on-click": "uwsm stop || hyprctl dispatch 'hl.dsp.exit()'"
+  },
+  "custom/iconSeparator": {
+    "format": "<span></span>",
+    "tooltip": false
+  },
+  "custom/lock": {
+    "format": "<span size='10200'></span>",
+    "tooltip-format": "Lock screen",
+    "on-click": "command -v hyprlock >/dev/null && hyprlock || notify-send 'Hyprlock' 'Install Hyprlock in Step 4.4 to enable screen locking.'"
+  },
+  "custom/reboot": {
+    "format": "<span size='13000'>󰜉</span>",
+    "tooltip-format": "Reboot",
+    "on-click": "systemctl reboot"
+  },
+  "custom/power1": {
+    "format": "<span size='14000'>󰐥</span>",
+    "tooltip-format": "Power off",
+    "on-click": "systemctl poweroff"
+  },
+  "custom/notifications": {
+    "exec": "$HOME/.config/waybar/scripts/mako-history-check.sh",
+    "return-type": "json",
+    "interval": 2,
+    "on-click": "$HOME/.config/waybar/scripts/smart-mako-restore.sh",
+    "on-click-right": "makoctl dismiss -a --no-history"
+  }
+}

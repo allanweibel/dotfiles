@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Reload Waybar whenever its config or styles change:
+# config.jsonc: {{ include "dot_config/waybar/config.jsonc" | sha256sum }}
+# modules.json: {{ include "dot_config/waybar/modules.json" | sha256sum }}
+# style.css: {{ include "dot_config/waybar/style.css" | sha256sum }}
+# tokyonight.css: {{ include "dot_config/waybar/tokyonight.css" | sha256sum }}
+
+if pgrep -x waybar >/dev/null 2>&1; then
+    pkill -SIGUSR2 -x waybar || true
+    echo "Reloaded Waybar."
+fi

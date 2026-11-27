@@ -71,7 +71,7 @@
     --group {{ item.group | quote }}
     --key {{ item.key | quote }}
     --type {{ item.type | default('string') }}
-    {{ item.value | quote }}
+    -- {{ item.value | quote }}
   changed_when: false
   loop:
     # KDE Global theme & outline contrast (from Neon export & Revoy guide)
@@ -116,7 +116,7 @@
     --group Battery
     --group {{ item.subgroup | quote }}
     --key {{ item.key | quote }}
-    {{ item.value | quote }}
+    -- {{ item.value | quote }}
   changed_when: false
   loop:
     - { subgroup: Display, key: DimDisplayIdleTimeoutSec, value: "120" }

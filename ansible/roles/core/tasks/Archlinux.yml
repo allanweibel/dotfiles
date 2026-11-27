@@ -13,6 +13,7 @@
   community.general.pacman:
     name:
       - rtkit
+      - fwupd
       - flatpak
       - ly
       - btop

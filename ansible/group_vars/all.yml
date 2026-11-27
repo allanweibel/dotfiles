@@ -4,9 +4,17 @@ target_home: "{{ lookup('env', 'HOME') }}"
 # Role toggles (enabled step by step)
 enable_core: true
 enable_cli: true
-enable_kde: false
-enable_creative: false
+enable_kde: true
+enable_creative: true
 enable_hyprland: false
 
 # Ly display manager TTY (tty2 keeps tty1 clean for boot logs)
 ly_tty: "tty2"
+
+# Krita AppImage configuration (upgrade by bumping version)
+krita_version: "5.3.5"
+krita_appimage_url: "https://download.kde.org/stable/krita/{{ krita_version }}/krita-{{ krita_version }}-x86_64.AppImage"
+krita_dir: "{{ target_home }}/Applications/krita"
+
+# Build ktabletconfig CLI tool for scriptable Wayland drawing tablet profiles
+install_ktabletconfig: true

@@ -1,0 +1,114 @@
+---
+- name: Install creative, browser, AppImage, and drawing tablet packages
+  community.general.pacman:
+    name:
+      - firefox
+      - vlc
+      - fuse2
+      - zenity
+      - udev-hid-bpf
+      - cmake
+      - extra-cmake-modules
+      - qt6-base
+      - ki18n
+      - kcoreaddons
+      - kconfig
+    state: present
+  become: true
+
+- name: Install Zen Browser from AUR
+  kewlfft.aur.aur:
+    name: zen-browser-bin
+    use: yay
+    state: present
+  become: true
+  become_user: aur_builder
+
+- name: Install DisplayCAL Flatpak from Flathub
+  community.general.flatpak:
+    name: net.displaycal.DisplayCAL
+    state: present
+    method: system
+    remote: flathub
+  become: true
+
+- name: Ensure Krita AppImage and local desktop directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ krita_dir }}"
+    - "{{ target_home }}/.local/share/applications"
+
+- name: Check if any Krita AppImage is already installed
+  ansible.builtin.find:
+    paths: "{{ krita_dir }}"
+    patterns: "krita-*.AppImage"
+  register: existing_krita_appimages
+
+- name: Download Krita {{ krita_version }} AppImage (only if none installed)
+  ansible.builtin.get_url:
+    url: "{{ krita_appimage_url }}"
+    dest: "{{ krita_dir }}/krita-{{ krita_version }}-x86_64.AppImage"
+    mode: "0755"
+  when: existing_krita_appimages.matched == 0
+
+- name: Install Krita AppImage launcher wrapper (always runs newest version)
+  ansible.builtin.template:
+    src: launch-krita.sh.j2
+    dest: "{{ krita_dir }}/launch-krita.sh"
+    mode: "0755"
+
+- name: Create desktop launcher for Krita AppImage
+  ansible.builtin.template:
+    src: krita-appimage.desktop.j2
+    dest: "{{ target_home }}/.local/share/applications/krita-appimage.desktop"
+    mode: "0644"
+  register: krita_desktop
+
+- name: Refresh desktop application database
+  ansible.builtin.command: "update-desktop-database {{ target_home }}/.local/share/applications"
+  when: krita_desktop.changed
+  changed_when: true
+
+- name: Build and install ktabletconfig CLI tool
+  when: install_ktabletconfig | bool
+  block:
+    - name: Check if ktabletconfig is already installed
+      ansible.builtin.stat:
+        path: /usr/local/bin/ktabletconfig
+      register: ktabletconfig_bin
+
+    - name: Ensure local source directory exists
+      ansible.builtin.file:
+        path: "{{ target_home }}/.local/src"
+        state: directory
+        mode: "0755"
+      when: not ktabletconfig_bin.stat.exists
+
+    - name: Clone ktabletconfig repository
+      ansible.builtin.git:
+        repo: https://invent.kde.org/redstrate/ktabletconfig.git
+        dest: "{{ target_home }}/.local/src/ktabletconfig"
+        depth: 1
+      when: not ktabletconfig_bin.stat.exists
+
+    - name: Configure and compile ktabletconfig
+      ansible.builtin.shell: |
+        set -euo pipefail
+        cmake -B build -DCMAKE_INSTALL_PREFIX=/usr/local
+        cmake --build build -j"$(nproc)"
+      args:
+        chdir: "{{ target_home }}/.local/src/ktabletconfig"
+        executable: /usr/bin/bash
+      when: not ktabletconfig_bin.stat.exists
+      changed_when: true
+
+    - name: Install ktabletconfig binary to /usr/local/bin
+      ansible.builtin.command: cmake --install build
+      args:
+        chdir: "{{ target_home }}/.local/src/ktabletconfig"
+      become: true
+      when: not ktabletconfig_bin.stat.exists
+      changed_when: true

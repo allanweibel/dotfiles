@@ -1,0 +1,141 @@
+---
+- name: Install minimal KDE Plasma 6 desktop and essential utilities
+  community.general.pacman:
+    name:
+      - plasma
+      - konsole
+      - dolphin
+      - dolphin-plugins
+      - ark
+      - kcalc
+      - kate
+      - okular
+      - gwenview
+      - spectacle
+      - kdegraphics-thumbnailers
+      - ffmpegthumbs
+      - kdeconnect
+      - qt6-multimedia-ffmpeg
+    state: present
+  become: true
+
+- name: Ensure Plasma Login Manager and SDDM stay disabled (using Ly)
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: false
+  become: true
+  failed_when: false
+  loop:
+    - plasmalogin.service
+    - sddm.service
+
+- name: Ensure user config and Konsole directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ target_home }}/.config"
+    - "{{ target_home }}/.local/share/konsole"
+
+- name: Ensure Plasma desktoptheme directory exists
+  ansible.builtin.file:
+    path: "{{ target_home }}/.local/share/plasma/desktoptheme"
+    state: directory
+    mode: "0755"
+
+- name: Unpack Unity-Plasma desktop theme
+  ansible.builtin.unarchive:
+    src: Unity-Plasma.tar.gz
+    dest: "{{ target_home }}/.local/share/plasma/desktoptheme"
+    creates: "{{ target_home }}/.local/share/plasma/desktoptheme/Unity-Plasma/metadata.desktop"
+
+- name: Check current KDE color scheme
+  ansible.builtin.command: kreadconfig6 --file kdeglobals --group General --key ColorScheme
+  register: current_colorscheme
+  changed_when: false
+  failed_when: false
+
+- name: Apply OrchisDark color scheme with custom accent (#4a90d9)
+  ansible.builtin.command: >
+    plasma-apply-colorscheme --accent-color "#4a90d9" OrchisDark
+  environment:
+    QT_QPA_PLATFORM: offscreen
+  when: current_colorscheme.stdout | trim != "OrchisDark"
+  changed_when: true
+
+- name: Apply KDE Plasma, KWin, Dolphin, Gwenview, Tablet, and Power tweaks
+  ansible.builtin.command: >
+    kwriteconfig6
+    --file {{ item.file }}
+    --group {{ item.group | quote }}
+    --key {{ item.key | quote }}
+    --type {{ item.type | default('string') }}
+    {{ item.value | quote }}
+  changed_when: false
+  loop:
+    # KDE Global theme & outline contrast (from Neon export & Revoy guide)
+    - { file: kdeglobals, group: KDE, key: LookAndFeelPackage, value: org.kde.breezedark.desktop }
+    - { file: kdeglobals, group: KDE, key: frameContrast, value: "0.2" }
+
+    # Plasma Desktop theme & disable persistent tablet tooltips
+    - { file: plasmarc, group: Theme, key: name, value: Unity-Plasma }
+    - { file: plasmarc, group: PlasmaToolTips, key: Delay, value: "-1" }
+
+    # KWin tweaks: no edge barrier, no hot corner, no dialog parent dimming, clean titlebar
+    - { file: kwinrc, group: EdgeBarrier, key: EdgeBarrier, value: "0" }
+    - { file: kwinrc, group: Effect-overview, key: BorderActivate, value: "9" }
+    - { file: kwinrc, group: Plugins, key: dialogparentEnabled, type: bool, value: "false" }
+    - { file: kwinrc, group: org.kde.kdecoration2, key: ButtonsOnLeft, value: SE }
+    - { file: kwinrc, group: Xwayland, key: Scale, value: "1" }
+
+    # Dolphin tweaks: editable full path, Git emblems, rich previews without folder thumbnails
+    - { file: dolphinrc, group: General, key: EditableUrl, type: bool, value: "true" }
+    - { file: dolphinrc, group: General, key: ShowFullPath, type: bool, value: "true" }
+    - { file: dolphinrc, group: General, key: ShowStatusBar, value: FullWidth }
+    - { file: dolphinrc, group: General, key: ShowZoomSlider, type: bool, value: "true" }
+    - { file: dolphinrc, group: IconsMode, key: PreviewSize, value: "80" }
+    - { file: dolphinrc, group: MainWindow, key: MenuBar, value: Disabled }
+    - { file: dolphinrc, group: VersionControl, key: enabledPlugins, value: Git }
+    - { file: dolphinrc, group: PreviewSettings, key: Plugins, value: "appimagethumbnail,audiothumbnail,blenderthumbnail,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,fontthumbnail,imagethumbnail,jpegthumbnail,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,mobithumbnail,opendocumentthumbnail,gdk-pixbuf-thumbnailer,gsthumbnail,rawthumbnail,librsvg,svgthumbnail,ffmpegthumbs" }
+
+    # Gwenview: mousewheel zoom & clean toolbar
+    - { file: gwenviewrc, group: ImageView, key: MouseWheelBehavior, value: Zoom }
+    - { file: gwenviewrc, group: MainWindow, key: MenuBar, value: Disabled }
+
+    # Drawing tablet: keep stylus independent of mouse settings
+    - { file: kcminputrc, group: Tablet, key: SyncWithMouse, type: bool, value: "false" }
+
+    # Konsole default profile
+    - { file: konsolerc, group: Desktop Entry, key: DefaultProfile, value: Workstation.profile }
+
+- name: Apply Power Management battery timeouts (sleep/dim/screen-off)
+  ansible.builtin.command: >
+    kwriteconfig6
+    --file powerdevilrc
+    --group Battery
+    --group {{ item.subgroup | quote }}
+    --key {{ item.key | quote }}
+    {{ item.value | quote }}
+  changed_when: false
+  loop:
+    - { subgroup: Display, key: DimDisplayIdleTimeoutSec, value: "120" }
+    - { subgroup: Display, key: TurnOffDisplayIdleTimeoutSec, value: "300" }
+    - { subgroup: Display, key: TurnOffDisplayWhenLockedSec, value: "60" }
+    - { subgroup: SuspendAndShutdown, key: AutoSuspendAction, value: "1" }
+    - { subgroup: SuspendAndShutdown, key: AutoSuspendIdleTimeoutSec, value: "600" }
+    - { subgroup: SuspendAndShutdown, key: LidAction, value: "1" }
+    - { subgroup: SuspendAndShutdown, key: PowerButtonAction, value: "32" }
+
+- name: Install Workstation Konsole profile (JetBrainsMono Nerd Font)
+  ansible.builtin.copy:
+    src: Workstation.profile
+    dest: "{{ target_home }}/.local/share/konsole/Workstation.profile"
+    mode: "0644"
+
+- name: Seed top-panel Plasma layout on fresh installs (preserves later UI edits)
+  ansible.builtin.copy:
+    src: plasma-org.kde.plasma.desktop-appletsrc
+    dest: "{{ target_home }}/.config/plasma-org.kde.plasma.desktop-appletsrc"
+    mode: "0600"
+    force: false

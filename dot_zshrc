@@ -31,8 +31,10 @@ zinit snippet OMZP::archlinux
 autoload -Uz compinit && compinit
 zinit cdreplay -q
 
-# Prompt
-if command -v oh-my-posh >/dev/null 2>&1; then
+# Prompt (clean ASCII fallback on raw Linux TTY; Oh My Posh in SSH/GUI terminals)
+if [[ "$TERM" == "linux" ]]; then
+  PROMPT='%F{blue}%~%f %F{magenta}>%f '
+elif command -v oh-my-posh >/dev/null 2>&1; then
   eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/dawposh.toml")"
 fi
 
@@ -71,7 +73,7 @@ alias cm='chezmoi'
 alias cmd='cd ~/.local/share/chezmoi'
 alias lg='lazygit'
 
-# Run Ansible playbook directly with optional tags (e.g. dotapply --tags cli)
+# Run Ansible playbook directly with optional tags (e.g. dotapply --tags kde)
 dotapply() {
   local src
   src="$(chezmoi source-path)"

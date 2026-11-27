@@ -12,3 +12,11 @@
     - role: cli
       tags: [cli]
       when: enable_cli | bool
+
+    - role: kde
+      tags: [kde]
+      when: enable_kde | bool
+
+    - role: creative
+      tags: [creative]
+      when: enable_creative | bool

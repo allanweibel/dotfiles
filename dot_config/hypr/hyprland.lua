@@ -22,8 +22,10 @@ local menu = "rofi -show drun"
 
 -- Launch Mako and Waybar inside the UWSM Hyprland session slice
 -- (Mako D-Bus auto-activation is masked so KDE Plasma keeps its own notifications)
-hl.exec_once("uwsm app -- mako")
-hl.exec_once("uwsm app -- waybar")
+hl.on("hyprland.start", function()
+    hl.exec_cmd("uwsm app -- mako")
+    hl.exec_cmd("uwsm app -- waybar")
+end)
 
 ---------------------
 --- LOOK AND FEEL ---

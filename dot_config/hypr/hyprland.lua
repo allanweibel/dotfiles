@@ -14,6 +14,7 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 local terminal = "kitty"
 local fileManager = "dolphin"
+local menu = "rofi -show drun"
 
 ---------------------
 --- LOOK AND FEEL ---
@@ -111,6 +112,7 @@ local mainMod = "SUPER"
 
 -- Core apps & window controls
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("uwsm stop || hyprctl dispatch 'hl.dsp.exit()'"))
@@ -147,6 +149,13 @@ hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 -- Move/resize windows with mainMod + LMB/RMB drag
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-------------------
+--- LAYER RULES ---
+-------------------
+
+-- Disable Hyprland animations on Rofi so the launcher opens instantly
+hl.layer_rule({ match = { namespace = "rofi" }, no_anim = true })
 
 -------------------------
 --- OPTIONAL VM FIXES ---

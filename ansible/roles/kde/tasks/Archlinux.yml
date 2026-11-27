@@ -140,6 +140,23 @@
     # Konsole default profile
     - { file: konsolerc, group: Desktop Entry, key: DefaultProfile, value: Workstation.profile }
 
+    # Keyboard layout: Swiss German (QWERTZ)
+    - { file: kxkbrc, group: Layout, key: Use, type: bool, value: "true" }
+    - { file: kxkbrc, group: Layout, key: LayoutList, value: "{{ system_keymap_xkb }}" }
+    - { file: kxkbrc, group: Layout, key: ResetOldOptions, type: bool, value: "true" }
+
+    # Region & Language: American English UI + Swiss German (de_CH) formats
+    - { file: plasma-localerc, group: Formats, key: LANG, value: "{{ system_locale_lang }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_NUMERIC, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_TIME, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_MONETARY, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_PAPER, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_MEASUREMENT, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_ADDRESS, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_TELEPHONE, value: "{{ system_locale_format }}" }
+    - { file: plasma-localerc, group: Formats, key: LC_NAME, value: "{{ system_locale_lang }}" }
+    - { file: plasma-localerc, group: Translations, key: LANGUAGE, value: "en_US" }
+
 - name: Configure top panel as non-floating with 30px height in plasmashellrc
   ansible.builtin.command: >
     kwriteconfig6
@@ -198,3 +215,11 @@
     - { key: use24hFormat, value: "2" }
     - { key: dateFormat, value: custom }
     - { key: customDateFormat, value: dd.MM.yy }
+
+- name: Configure Day-Night Cycle custom times (sunrise, sunset, transition)
+  ansible.builtin.command: >
+    python3 {{ (role_path ~ '/files/apply-nighttime.py') | quote }}
+    {{ kde_nighttime_sunrise | quote }}
+    {{ kde_nighttime_sunset | quote }}
+    {{ kde_nighttime_transition_minutes | string | quote }}
+  changed_when: false

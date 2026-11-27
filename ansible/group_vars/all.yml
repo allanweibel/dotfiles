@@ -18,3 +18,14 @@ krita_dir: "{{ target_home }}/Applications/krita"
 
 # Build ktabletconfig CLI tool for scriptable Wayland drawing tablet profiles
 install_ktabletconfig: true
+
+# Locale & keyboard settings (Swiss German QWERTZ + American English UI with Swiss formats)
+system_keymap_console: "sg"
+system_keymap_xkb: "ch"
+system_locale_lang: "en_US.UTF-8"
+system_locale_format: "de_CH.UTF-8"
+
+# KDE Day-Night Cycle (custom times: 08:00 sunrise, 20:00 sunset, 30 min transition)
+kde_nighttime_sunrise: "08:00"
+kde_nighttime_sunset: "20:00"
+kde_nighttime_transition_minutes: 30

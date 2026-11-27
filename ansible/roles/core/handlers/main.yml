@@ -3,3 +3,8 @@
   ansible.builtin.command: grub-mkconfig -o /boot/grub/grub.cfg
   become: true
   changed_when: true
+
+- name: Generate system locales
+  ansible.builtin.command: locale-gen
+  become: true
+  changed_when: true

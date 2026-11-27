@@ -111,3 +111,49 @@
     name: "ly@{{ ly_tty }}.service"
     enabled: true
   become: true
+
+- name: Enable en_US.UTF-8 and de_CH.UTF-8 in /etc/locale.gen
+  ansible.builtin.lineinfile:
+    path: /etc/locale.gen
+    regexp: "^#?\\s*{{ item | regex_escape() }}\\s*$"
+    line: "{{ item }}"
+  become: true
+  loop:
+    - "{{ system_locale_lang }} UTF-8"
+    - "{{ system_locale_format }} UTF-8"
+  notify: Generate system locales
+
+- name: Flush handlers so newly enabled locales are generated immediately
+  ansible.builtin.meta: flush_handlers
+
+- name: Configure system locale (American English UI with Swiss German formats)
+  ansible.builtin.copy:
+    dest: /etc/locale.conf
+    content: |
+      LANG={{ system_locale_lang }}
+      LC_NUMERIC={{ system_locale_format }}
+      LC_TIME={{ system_locale_format }}
+      LC_MONETARY={{ system_locale_format }}
+      LC_PAPER={{ system_locale_format }}
+      LC_MEASUREMENT={{ system_locale_format }}
+      LC_ADDRESS={{ system_locale_format }}
+      LC_TELEPHONE={{ system_locale_format }}
+    mode: "0644"
+  become: true
+
+- name: Check current keyboard mappings
+  ansible.builtin.command: localectl status
+  register: localectl_status
+  changed_when: false
+
+- name: Set console keyboard layout to Swiss German (sg)
+  ansible.builtin.command: "localectl --no-convert set-keymap {{ system_keymap_console }}"
+  become: true
+  when: "'VC Keymap: ' ~ system_keymap_console not in localectl_status.stdout"
+  changed_when: true
+
+- name: Set X11/Wayland default keyboard layout to Swiss German (ch)
+  ansible.builtin.command: "localectl --no-convert set-x11-keymap {{ system_keymap_xkb }}"
+  become: true
+  when: "'X11 Layout: ' ~ system_keymap_xkb not in localectl_status.stdout"
+  changed_when: true

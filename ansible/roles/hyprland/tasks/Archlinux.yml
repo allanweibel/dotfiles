@@ -14,6 +14,14 @@
       - waybar
       - ttf-font-awesome
       - jq
+      - hyprpaper
+      - hyprlock
+      - hypridle
+      - hyprshot
+      - hyprpicker
+      - playerctl
+      - bluetui
+      - wl-clipboard
     state: present
   become: true
 
@@ -69,3 +77,44 @@
     remote_src: true
     mode: "0644"
   when: kde_notifications_dbus.stat.exists
+
+- name: Ensure Screenshots directory exists for Hyprshot
+  ansible.builtin.file:
+    path: "{{ target_home }}/Pictures/Screenshots"
+    state: directory
+    mode: "0755"
+
+- name: Install bare-metal Bluetooth and Wi-Fi TUI stack (bluez, iwd, impala)
+  community.general.pacman:
+    name:
+      - bluez
+      - bluez-utils
+      - iwd
+      - impala
+    state: present
+  become: true
+  when: ansible_facts['virtualization_role'] | default('') != 'guest'
+
+- name: Enable Bluetooth service on bare metal
+  ansible.builtin.systemd:
+    name: bluetooth.service
+    enabled: true
+  become: true
+  when: ansible_facts['virtualization_role'] | default('') != 'guest'
+
+- name: Configure NetworkManager to use iwd Wi-Fi backend on bare metal (required for impala)
+  ansible.builtin.copy:
+    dest: /etc/NetworkManager/conf.d/wifi-backend.conf
+    content: |
+      [device]
+      wifi.backend=iwd
+    mode: "0644"
+  become: true
+  when: ansible_facts['virtualization_role'] | default('') != 'guest'
+
+- name: Enable iwd service on bare metal
+  ansible.builtin.systemd:
+    name: iwd.service
+    enabled: true
+  become: true
+  when: ansible_facts['virtualization_role'] | default('') != 'guest'

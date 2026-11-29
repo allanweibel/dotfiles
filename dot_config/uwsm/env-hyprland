@@ -1,2 +1,3 @@
 # Hyprland-specific UWSM environment variables
 export HYPRCURSOR_SIZE=24
+export HYPRSHOT_DIR="$HOME/Pictures/Screenshots"

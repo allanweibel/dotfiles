@@ -72,7 +72,8 @@
     "format-linked": "{ifname} (No IP) ",
     "format-disconnected": "<span size='12000' foreground='#f7768e'>󰤭 </span><span>  Disconnected</span>",
     "tooltip-format-wifi": "{essid} - Signal Strength: {signalStrength}%",
-    "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}"
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}",
+    "on-click": "$HOME/.config/waybar/scripts/popupctl.sh wlan"
   },
   "bluetooth": {
     "format": "<span size='14000'></span>",
@@ -80,7 +81,8 @@
     "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
     "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
-    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%"
+    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
+    "on-click": "$HOME/.config/waybar/scripts/popupctl.sh bt"
   },
   "pulseaudio": {
     "format": "<span size='12000'>{icon} </span><span rise='1pt'> {volume}%</span>",
@@ -136,7 +138,8 @@
   "hyprland/language": {
     "format": "<span size='16000' foreground='#8AADF4'>󰌓 </span><span rise='3pt'>{}</span>",
     "format-de": "CH",
-    "format-en": "US"
+    "format-en": "US",
+    "on-click": "$HOME/.config/waybar/scripts/toggle-language.sh"
   },
   "clock": {
     "format": "<span size='14000' foreground='#8AADF4'>󰃭 </span><span rise='1.5pt'> {:%a %d/%m - %H:%M}</span>",
@@ -167,7 +170,7 @@
   "custom/lock": {
     "format": "<span size='10200'></span>",
     "tooltip-format": "Lock screen",
-    "on-click": "command -v hyprlock >/dev/null && hyprlock || notify-send 'Hyprlock' 'Install Hyprlock in Step 4.4 to enable screen locking.'"
+    "on-click": "hyprlock"
   },
   "custom/reboot": {
     "format": "<span size='13000'>󰜉</span>",

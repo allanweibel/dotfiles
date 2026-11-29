@@ -25,6 +25,8 @@ local menu = "rofi -show drun"
 hl.on("hyprland.start", function()
     hl.exec_cmd("uwsm app -- mako")
     hl.exec_cmd("uwsm app -- waybar")
+    hl.exec_cmd("uwsm app -- hyprpaper")
+    hl.exec_cmd("uwsm app -- hypridle")
 end)
 
 ---------------------
@@ -79,7 +81,7 @@ hl.config({
     },
 
     input = {
-        kb_layout = "ch",
+        kb_layout = "ch,us",
         follow_mouse = 1,
         sensitivity = 0,
         touchpad = {
@@ -133,6 +135,25 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + R", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 
+-- Lock, color picker, screenshots, and CH/US keyboard layout toggle
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"))
+hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m window"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind("ALT + space", hl.dsp.exec_cmd("$HOME/.config/waybar/scripts/toggle-language.sh"))
+
+-- Hardware audio & brightness keys (work while locked; volume/brightness repeat on hold)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/volume-up-osd.sh"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/volume-down-osd.sh"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/volume-mute-osd.sh"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/brightness-up-osd.sh"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/brightness-down-osd.sh"), { locked = true, repeating = true })
+
 -- Move focus (vim keys + arrow keys)
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
@@ -161,6 +182,27 @@ hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 -- Move/resize windows with mainMod + LMB/RMB drag
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+--------------------
+--- WINDOW RULES ---
+--------------------
+
+-- Floating TUI popups launched from Waybar (Network / Bluetooth)
+hl.window_rule({
+    name = "waybar-tui-popups",
+    match = { class = "^popup-.*$" },
+    float = true,
+    pin = true,
+    size = { "520", "monitor_h * 0.78" },
+    move = { "monitor_w - window_w - 10", "58" },
+})
+
+-- Ignore maximize requests from apps
+hl.window_rule({
+    name = "suppress-maximize",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
 
 -------------------
 --- LAYER RULES ---

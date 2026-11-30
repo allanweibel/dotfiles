@@ -3,6 +3,8 @@ set -u
 
 APP_ID="${1:?Missing app id}"
 COMMAND="${2:?Missing command}"
+shift 2
+KITTY_EXTRA_ARGS=("$@")
 CLASS_NAME="popup-$APP_ID"
 
 # If this popup is already open, close it (toggle behavior)
@@ -22,7 +24,7 @@ for popup in "popup-wlan" "popup-bt"; do
 done
 
 # Launch the TUI in a floating Kitty popup window
-nohup kitty --class "$CLASS_NAME" --title "Floating-$APP_ID" --override default_pointer_shape=arrow sh -c "exec $COMMAND" >/dev/null 2>&1 &
+nohup kitty --class "$CLASS_NAME" --title "Floating-$APP_ID" --override default_pointer_shape=arrow "${KITTY_EXTRA_ARGS[@]}" sh -c "exec $COMMAND" >/dev/null 2>&1 &
 
 # Wait briefly for the window to appear and focus it
 for _ in $(seq 1 25); do

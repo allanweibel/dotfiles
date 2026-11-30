@@ -54,6 +54,27 @@
     state: absent
   when: ansible_facts['virtualization_role'] | default('') != 'guest'
 
+- name: Ensure UWSM config directory exists
+  ansible.builtin.file:
+    path: "{{ target_home }}/.config/uwsm"
+    state: directory
+    mode: "0755"
+
+- name: Deploy VM-specific UWSM software GL override for uwsm-managed apps (hyprpaper, kitty)
+  ansible.builtin.copy:
+    dest: "{{ target_home }}/.config/uwsm/env-vm"
+    content: |
+      # VM-only override (managed by Ansible on virtualized guests)
+      export LIBGL_ALWAYS_SOFTWARE=1
+    mode: "0644"
+  when: ansible_facts['virtualization_role'] | default('') == 'guest'
+
+- name: Remove VM-specific UWSM override on bare metal
+  ansible.builtin.file:
+    path: "{{ target_home }}/.config/uwsm/env-vm"
+    state: absent
+  when: ansible_facts['virtualization_role'] | default('') != 'guest'
+
 - name: Ensure local D-Bus services directory exists
   ansible.builtin.file:
     path: "{{ target_home }}/.local/share/dbus-1/services"

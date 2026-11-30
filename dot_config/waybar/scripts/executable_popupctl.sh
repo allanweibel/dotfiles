@@ -6,7 +6,7 @@ case "${1:-}" in
     if command -v impala >/dev/null 2>&1 && systemctl is-active --quiet iwd.service; then
         "$HOME/.config/waybar/scripts/launch_floating.sh" wlan impala
     elif command -v nmtui >/dev/null 2>&1; then
-        "$HOME/.config/waybar/scripts/launch_floating.sh" wlan nmtui
+        "$HOME/.config/waybar/scripts/launch_floating.sh" wlan "env NEWT_COLORS_FILE=$HOME/.config/waybar/nmtui-tokyonight.palette nmtui"
     else
         notify-send "Network" "Neither impala (iwd) nor nmtui is available."
     fi

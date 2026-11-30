@@ -196,7 +196,7 @@ hl.window_rule({
     float = true,
     pin = true,
     size = { "520", "monitor_h * 0.78" },
-    move = { "monitor_w - window_w - 10", "58" },
+    move = { "monitor_w - window_w - 11", "60" },
 })
 
 -- Ignore maximize requests from apps
